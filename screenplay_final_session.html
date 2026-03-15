@@ -1,0 +1,244 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+.gallery-wall{
+  background:#c8bfb4;
+  padding:30px 20px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:440px;
+  position:relative;
+}
+.monitor-pair{
+  display:flex;
+  gap:3px;
+  filter:drop-shadow(0 4px 16px rgba(0,0,0,0.18));
+}
+.monitor{
+  position:relative;
+  background:#111;
+  border-radius:3px;
+  padding:4px;
+  width:340px;
+  height:200px;
+}
+.monitor::after{
+  content:'acer';
+  position:absolute;
+  bottom:2px;
+  left:50%;
+  transform:translateX(-50%);
+  font-family:Helvetica,Arial,sans-serif;
+  font-size:6px;
+  color:#666;
+  letter-spacing:1px;
+}
+.screen{
+  width:100%;
+  height:100%;
+  position:relative;
+  overflow:hidden;
+  border-radius:1px;
+  background:#fff;
+}
+.code-field{
+  position:absolute;
+  top:-20%;left:-10%;
+  width:120%;height:140%;
+  font-family:'Courier Prime','Courier New',monospace;
+  font-size:3px;line-height:1.3;
+  white-space:pre-wrap;word-break:break-all;
+  pointer-events:none;z-index:1;padding:3px;
+  color:#f0f2f5;
+}
+.msg{
+  position:absolute;
+  font-family:Helvetica,Arial,sans-serif;
+  white-space:pre-wrap;
+  line-height:0.95;
+  pointer-events:none;
+  z-index:2;
+}
+.msg-text{color:#1c1e21}
+.msg-time{color:#8d949e}
+.msg-link{color:#385898}
+.nameplate{
+  position:absolute;
+  top:6px;left:50%;
+  transform:translateX(-50%);
+  background:#222;color:#c8b870;
+  font-family:Helvetica,Arial,sans-serif;
+  font-size:7px;letter-spacing:1.5px;
+  padding:3px 12px;border-radius:1px;
+}
+</style>
+
+<div class="gallery-wall">
+  <div class="nameplate">Mikey Foster Estes</div>
+  <div class="monitor-pair">
+    <div class="monitor">
+      <div class="screen" id="s1">
+        <div class="code-field" id="c1"></div>
+      </div>
+    </div>
+    <div class="monitor">
+      <div class="screen" id="s2">
+        <div class="code-field" id="c2"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const HTML=`<html><head><style>body{background:#fff;color:#1c1e21}a{color:#385898}dt{color:#606770}.clearfix:after{clear:both;content:'.';display:block;height:0;visibility:hidden}</style><title>Althea Estes</title></head><body class="_5vb_ _2yq"><div class="_3b0d">Althea Estes</div><div class="pam _3-95 uiBoxWhite noborder"><div class="_2lek">Althea Estes</div><div class="_2let"><div>Hello Michael E</div></div><div class="_2lem">Oct 16, 2019</div></div></body></html>`;
+
+document.getElementById('c1').textContent=HTML.repeat(20);
+document.getElementById('c2').textContent=HTML.repeat(20);
+
+let cBreath=Math.random()*100;
+const c1=document.getElementById('c1'),c2=document.getElementById('c2');
+let cdx1=0,cdy1=0,cvx1=0.003,cvy1=0.002;
+let cdx2=0,cdy2=0,cvx2=-0.002,cvy2=0.003;
+let ct=0;
+function driftAndBreathe(){
+  ct+=0.001;cBreath+=0.0004;
+  cvx1+=Math.sin(ct*0.7)*0.00002;cvy1+=Math.cos(ct*0.5)*0.00002;
+  cvx2+=Math.sin(ct*0.6+2)*0.00002;cvy2+=Math.cos(ct*0.8+1)*0.00002;
+  cvx1*=0.999;cvy1*=0.999;cvx2*=0.999;cvy2*=0.999;
+  cdx1+=cvx1;cdy1+=cvy1;cdx2+=cvx2;cdy2+=cvy2;
+  if(Math.abs(cdx1)>15)cvx1*=-0.5;if(Math.abs(cdy1)>15)cvy1*=-0.5;
+  if(Math.abs(cdx2)>15)cvx2*=-0.5;if(Math.abs(cdy2)>15)cvy2*=-0.5;
+  c1.style.transform='translate('+cdx1.toFixed(1)+'px,'+cdy1.toFixed(1)+'px)';
+  c2.style.transform='translate('+cdx2.toFixed(1)+'px,'+cdy2.toFixed(1)+'px)';
+  const b=(Math.sin(cBreath*0.7)*0.5+0.5)*(Math.sin(cBreath*0.3+1.2)*0.3+0.7);
+  c1.style.opacity=(b*0.05).toFixed(4);
+  c2.style.opacity=(b*0.05).toFixed(4);
+  requestAnimationFrame(driftAndBreathe);
+}
+requestAnimationFrame(driftAndBreathe);
+
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+
+const floaters=[];
+const screens=[document.getElementById('s1'),document.getElementById('s2')];
+
+function placeMsg(text,cssClass){
+  // Random screen
+  const screen=screens[Math.floor(Math.random()*2)];
+  const el=document.createElement('div');
+  el.className='msg '+cssClass;
+  el.textContent=text;
+  const sw=screen.clientWidth,sh=screen.clientHeight;
+
+  const fontSize=Math.round(Math.random()*10000);
+  const x=(Math.random()-0.5)*sw*6;
+  const y=(Math.random()-0.5)*sh*6;
+  const vx=(Math.random()-0.5)*0.3;
+  const vy=(Math.random()-0.5)*0.3;
+
+  el.style.fontSize=fontSize+'px';
+  el.style.left=x+'px';
+  el.style.top=y+'px';
+  screen.appendChild(el);
+  floaters.push({el,x,y,vx,vy});
+}
+
+function tick(){
+  for(let i=0;i<floaters.length;i++){
+    const f=floaters[i];
+    f.x+=f.vx;
+    f.y+=f.vy;
+    f.el.style.left=f.x+'px';
+    f.el.style.top=f.y+'px';
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// Messages with timestamps, links get their archive colors
+const S=[
+  {text:'Hello Michael E',type:'msg-text',d:800},
+  {text:'Oct 16, 2019, 7:55 AM',type:'msg-time',d:200},
+  {text:'Call your MaMa',type:'msg-text',d:3000},
+  {text:'Oct 4, 2019, 1:38 PM',type:'msg-time',d:200},
+  {text:'I should tell you I broke my arm. But I\u2019m ok.',type:'msg-text',d:3500},
+  {text:'Oct 3, 2019, 2:04 PM',type:'msg-time',d:200},
+  {text:'Call me',type:'msg-text',d:500},
+  {text:'Hello',type:'msg-text',d:3000},
+  {text:'Oct 3, 2019, 1:51 PM',type:'msg-time',d:200},
+  {text:'Whats new',type:'msg-text',d:500},
+  {text:'Hello',type:'msg-text',d:4000},
+  {text:'Oct 3, 2019, 1:20 PM',type:'msg-time',d:200},
+  {gap:6000},
+  {text:'http://www.nationalcowboymuseum.org/education/staceyfund/default.aspx',type:'msg-link',d:4000},
+  {text:'Dec 20, 2011, 5:39 PM',type:'msg-time',d:200},
+  {gap:5000},
+  {text:'Hello',type:'msg-text',d:3000},
+  {text:'Jan 28, 2012, 12:09 PM',type:'msg-time',d:200},
+  {text:'hi',type:'msg-text',d:1500},
+  {text:'Jan 28, 2012, 12:09 PM',type:'msg-time',d:200},
+  {text:'ru still in bed',type:'msg-text',d:1200},
+  {text:'Jan 28, 2012, 12:10 PM',type:'msg-time',d:200},
+  {text:'no i am standing up',type:'msg-text',d:1000},
+  {text:'lair',type:'msg-text',d:800},
+  {text:'you spelt liar wrong',type:'msg-text',d:800},
+  {text:'i thought so',type:'msg-text',d:800},
+  {text:'see you in a minute',type:'msg-text',d:800},
+  {text:'ok',type:'msg-text',d:600},
+  {gap:5000},
+  {text:'hello',type:'msg-text',d:2000},
+  {text:'Jun 6, 2012, 1:46 PM',type:'msg-time',d:200},
+  {text:'hi.',type:'msg-text',d:1500},
+  {text:'am i bugging ya',type:'msg-text',d:1000},
+  {text:'be nice to have a picture in that sq',type:'msg-text',d:1000},
+  {text:'dont have one',type:'msg-text',d:1200},
+  {text:'im sorry',type:'msg-text',d:1500},
+  {gap:6000},
+  {text:'Hello Michael E',type:'msg-text',d:2500},
+  {text:'Sep 27, 2014, 4:46 PM',type:'msg-time',d:200},
+  {text:'Hi mom',type:'msg-text',d:1500},
+  {text:'Are you in bed?',type:'msg-text',d:1200},
+  {text:'should I bring some chicken soup?',type:'msg-text',d:1000},
+  {gap:5000},
+  {text:'Hello Michael E',type:'msg-text',d:2000},
+  {text:'May 15, 2015, 4:00 PM',type:'msg-time',d:200},
+  {text:'Hi mommy',type:'msg-text',d:1500},
+  {text:'Is that you???',type:'msg-text',d:1000},
+  {text:'I miss you.',type:'msg-text',d:800},
+  {text:'Will I see you soon???',type:'msg-text',d:800},
+  {text:'HELLO',type:'msg-text',d:700},
+  {text:'I miss you too',type:'msg-text',d:1200},
+  {text:'This is your Mother',type:'msg-text',d:1000},
+  {text:'I know',type:'msg-text',d:1500},
+  {text:'Bye-Dear',type:'msg-text',d:2000},
+  {text:'Love you',type:'msg-text',d:1000},
+  {gap:6000},
+  {text:'https://www.facebook.com/events/603683216437699/',type:'msg-link',d:3000},
+  {text:'Aug 29, 2015, 5:46 PM',type:'msg-time',d:200},
+  {gap:5000},
+  {text:'no time for MOM',type:'msg-text',d:2000},
+  {text:'Aug 2, 2015, 2:40 PM',type:'msg-time',d:200},
+  {text:":'(",type:'msg-text',d:1500},
+  {text:'boo hoo too y two',type:'msg-text',d:1500},
+  {text:'I SEE I SEE',type:'msg-text',d:1200},
+  {gap:5000},
+  {text:'yes deer',type:'msg-text',d:2000},
+  {text:'ok deer',type:'msg-text',d:1500},
+  {text:'hello deer',type:'msg-text',d:1500},
+  {gap:4000},
+  {text:'Call your MaMa',type:'msg-text',d:2500},
+  {gap:6000},
+  {text:'Hello Michael E',type:'msg-text',d:0},
+];
+
+async function run(){
+  for(let i=0;i<S.length;i++){
+    const item=S[i];
+    if(item.gap){await sleep(item.gap);continue}
+    if(item.d>0) await sleep(item.d);
+    placeMsg(item.text,item.type);
+  }
+}
+run();
+</script>
